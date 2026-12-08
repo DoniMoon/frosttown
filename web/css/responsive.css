@@ -1,0 +1,204 @@
+/* FrostTown: two layouts chosen by capability (js/ui/layout.js sets the classes on <html>).
+   is-desktop  the sheet scaled by the viewport height; with room beside it (is-wide) the log becomes a live side column.
+   is-mobile   a phone or a small tablet: compact top, readable neighbors, a thumb-reach action bar (44 px targets), dialogs as
+               bottom sheets with their own scroll and a footer that stays on screen. is-short = a phone on its side: two columns
+               (you and your actions on the left, the town on the right; dialogs open over the town, beside your strip).
+   is-touch    any coarse pointer: 44 px targets and tap-to-read instead of hover titles.
+   Safe areas go through --sat/--sab/--sal/--sar so tests can inject notch sizes. */
+:root { --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); --tap: 44px; }
+
+/* ================= every layout ================= */
+/* a dialog's buttons stay on screen while its body scrolls */
+.modal .foot:last-child { position: sticky; bottom: -1rem; margin-bottom: -1rem; padding: .45rem 0 1rem; background: var(--paper); z-index: 3; }
+.modal .supbody > .foot:last-child, .modal .nbbody > .foot:last-child { margin-bottom: -1rem; }
+/* the coach sits above your strip (so its text is never hidden under it) and steps aside while a dialog is open */
+#coach { z-index: 66; }   /* above the floating +N chips (65), so they never cover the coach text */
+body:has(.modal-bg.show) #coach { visibility: hidden; }
+#coach-skip { left: calc(.5rem + var(--sal)); top: calc(.4rem + var(--sat)); transform: none; z-index: 90; }
+.is-desktop #coach-skip { top: auto; bottom: .5rem; left: .6rem; }   /* at the bottom, clear of the "Your turn" title */
+/* tap-to-read popover (layout.js) */
+.tappop { position: fixed; z-index: 95; max-width: min(20rem, calc(100vw - 1rem)); background: #fff; border: var(--line) solid var(--ink); border-radius: .7rem; padding: .35rem .6rem; font-size: max(13px, .95rem); line-height: 1.2; box-shadow: .12rem .15rem 0 var(--ink); pointer-events: none; animation: bub .15s; }
+#sidelog { display: none; }
+/* no text under 12 px in any layout */
+.sk, .why, .on-sum-cell small, .on-sum small, .loglist small, .arch small, .who .wt .tagc, .pnl .fxc, .pli.cd .ty { font-size: max(12px, .8rem); }
+#screen-title, #screen-setup, #screen-album, #screen-online, #screen-board { padding: calc(1rem + var(--sat)) calc(1rem + var(--sar)) calc(1rem + var(--sab)) calc(1rem + var(--sal)); }
+
+/* ================= touch: 44 px targets ================= */
+.is-touch .icon-btn { width: var(--tap); height: var(--tap); }
+.is-touch .btn { min-height: var(--tap); min-width: var(--tap); }
+.is-touch .seg button { min-height: var(--tap); min-width: var(--tap); }
+.is-touch .link { min-height: var(--tap); display: inline-flex; align-items: center; padding: 0 .35rem; }
+.is-touch .chk { min-height: var(--tap); }
+.is-touch .chk input { width: 1.35rem; height: 1.35rem; }
+.is-touch .sact { min-height: var(--tap); }
+.is-touch .turn-banner .ff { min-height: var(--tap); display: inline-flex; align-items: center; }
+.is-touch .stepper .ctl button { width: var(--tap); height: var(--tap); }
+.is-touch .on-arch button { width: var(--tap); height: var(--tap); }
+.is-touch input[type="text"] { min-height: var(--tap); }
+.is-touch #title-online-link a { display: inline-flex; align-items: center; min-height: var(--tap); }
+.is-touch .opt { min-height: var(--tap); }
+.is-touch .on-talk-head .btn { min-width: var(--tap); }
+.is-touch button:hover, .is-touch .btn:hover:not(:disabled), .is-touch .act:hover:not(:disabled) { transform: none; }
+
+/* ================= desktop ================= */
+/* wide screens: the sheet keeps its 125vh, the spare width shows the log beside it */
+.is-wide .sheet { width: min(100vw, calc(125vh + 32rem)); display: grid; column-gap: 1.1rem;
+  grid-template-columns: minmax(0, 1fr) clamp(16rem, calc(100vw - 125vh - 2.5rem), 30rem);
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto auto;
+  grid-template-areas: "bar log" "top log" "me log" "stage log" "ticker log" "act log"; }
+.is-wide #online-bar { grid-area: bar; } .is-wide #top { grid-area: top; } .is-wide #me { grid-area: me; } .is-wide #stage { grid-area: stage; }
+.is-wide #ticker { display: none; } .is-wide #actions { grid-area: act; }
+.is-wide #sidelog { grid-area: log; display: flex; flex-direction: column; gap: .35rem; min-height: 0; border-left: .1rem dashed var(--wash-2); padding: .2rem 0 .2rem .9rem; }
+.is-wide #sidelog .loghead h3 { font-size: 1.15rem; display: flex; align-items: center; gap: .3rem; }
+.is-wide #sidelog .loglist { flex: 1; min-height: 0; max-height: none; font-size: .92rem; }
+.is-wide #sidelog .lc { font-size: .82rem; }
+.is-wide .modal.wide { width: min(52rem, 100%); }
+
+/* ================= mobile ================= */
+.is-mobile .sheet { width: 100%; gap: .3rem; padding: calc(.35rem + var(--sat)) calc(.5rem + var(--sar)) calc(.4rem + var(--sab)) calc(.5rem + var(--sal)); }
+/* header: title and buttons on one row, the calendar and round under it */
+.is-mobile #top { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title btns" "sub sub"; gap: .1rem .4rem; align-items: center; }
+.is-mobile #turn-title { grid-area: title; }
+.is-mobile #turn-title b { font-size: 1.55rem; }
+.is-mobile #turn-title small { display: none; }
+.is-mobile .hud-btns { grid-area: btns; gap: .2rem; }
+.is-mobile #top-right { grid-area: sub; flex-direction: row; align-items: center; justify-content: space-between; gap: .5rem; padding: 0; }
+.is-mobile .track { gap: .1rem; flex: none; } .is-mobile .track i { width: .5rem; height: .5rem; } .is-mobile .track .end { width: 1.05rem; height: 1.05rem; font-size: .7rem; }
+.is-mobile #hud-sub { font-size: max(12px, .8rem); overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+/* your strip: portrait and four numbers; costs and tags under them */
+.is-mobile #me { grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "who stats" "costs costs"; gap: .25rem .35rem; padding: .25rem .35rem; }
+.is-mobile .me-who { grid-area: who; width: 2.7rem; } .is-mobile .me-who img { height: 2.3rem; } .is-mobile .me-who b { font-size: max(12px, .8rem); }
+.is-mobile .me-who .mface { font-size: 1rem; }
+.is-mobile #me #stats { grid-area: stats; gap: .22rem; }
+.is-mobile #me .stat { padding: .12rem .05rem; gap: 0; min-height: var(--tap); }
+.is-mobile #me .stat .lab { font-size: max(12px, .72rem); letter-spacing: 0; }
+.is-mobile #me .stat .num { font-size: 1.3rem; }
+.is-mobile #me .stat svg { display: none; }
+.is-mobile .me-costs { grid-area: costs; gap: .15rem; }
+.is-mobile #costs { font-size: max(12px, .85rem); gap: .12rem .22rem; }
+.is-mobile #me #tags .tagc { font-size: max(12px, .78rem); white-space: normal; }
+/* the stage: neighbors on top; in the townsfolk's turns their panels sit under them instead of over them */
+.is-mobile #ticker { display: none; }
+.is-mobile #stage { flex-direction: column; gap: .3rem; }
+.is-mobile .rowv { flex: 1 1 0; min-height: 0; gap: .25rem; }
+.is-mobile .who .face { font-size: 1.55rem; }
+.is-mobile .who .fhead { gap: .15rem; }
+.is-mobile .who .nm { font-size: 1.2rem; }
+.is-mobile .who .role, .is-mobile .sks { display: none; }
+.is-mobile .mini { font-size: max(12px, .8rem); gap: 0 .3rem; }
+.is-mobile .who .wt .tagc { font-size: max(12px, .78rem); white-space: normal; text-align: center; }
+.is-mobile .feed { position: static; flex: 0 1 auto; max-height: 46%; grid-template-columns: minmax(0, 1fr) !important; gap: .2rem; align-items: start; order: 2; }
+.is-mobile .pnl { grid-column: auto !important; grid-row: auto; font-size: max(12px, .85rem); padding: .2rem .45rem .25rem; }
+.is-mobile .pnl .ph img { height: 1.4rem; } .is-mobile .pnl .ph b { font-size: 1rem; }
+.is-mobile .pnl .pli { display: inline-flex; margin-right: .4rem; }
+.is-mobile .pnl .ph { display: inline-flex; margin-right: .4rem; vertical-align: middle; }
+.is-mobile .pnl .pl { display: inline; }
+.is-mobile .pli .fxc, .is-mobile .pli.cd .ty { font-size: max(12px, .8rem); }
+.is-mobile .msg { width: 96%; padding: .4rem .6rem .45rem; }
+.is-mobile .msg .t { font-size: 1.2rem; } .is-mobile .msg .s { font-size: max(12px, .9rem); }
+/* the action bar: three big cards, then the small actions and End turn on one thumb row */
+.is-mobile #actions { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cards cards" "side end"; gap: .35rem .4rem; align-items: stretch; }
+.is-mobile #actions .barrow { display: contents; }
+.is-mobile #actions .cards { grid-area: cards; gap: .35rem; }
+.is-mobile #actions .endbox { grid-area: end; min-width: 7.6rem; gap: .1rem; }
+.is-mobile #actions .side { grid-area: side; justify-content: flex-start; gap: .25rem; align-items: stretch; flex-wrap: nowrap; }
+.is-mobile #actions .side:has(.urgent), .is-mobile #actions .side:has(.fixself) { flex-wrap: wrap; }
+.is-mobile .sact.fixself { flex-basis: 100%; flex-direction: row; gap: .4rem; }
+.is-mobile .sact.fixself > span { white-space: normal; }
+.is-mobile #actions .endbox { justify-content: flex-end; align-self: end; }
+.is-mobile .act { min-height: max(3.5rem, 52px); padding: .35rem .2rem .4rem; gap: 0; }
+.is-mobile .act b { font-size: 1.2rem; } .is-mobile .act svg { font-size: 1.25rem; }
+.is-mobile .act small { font-size: max(12px, .76rem); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.is-mobile .sact { flex: 1 1 0; min-width: 0; flex-direction: column; justify-content: center; gap: 0; padding: .15rem .4rem; font-size: 1rem; min-height: var(--tap); text-align: center; }
+.is-mobile .sact small { font-size: max(12px, .72rem); line-height: 1.05; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.is-mobile .sact > span { line-height: 1.05; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.is-mobile .sact > svg { display: none; }
+.is-mobile .sact.urgent { flex-basis: 100%; }
+.is-mobile .left-count { font-size: max(12px, .85rem); gap: .3rem; } .is-mobile .pips i { width: .6rem; height: .6rem; }
+.is-mobile .btn.endturn { font-size: 1.3rem; padding: .3rem .6rem; min-height: max(var(--tap), 3.1rem); }
+.is-mobile .btn.endturn small { font-size: max(12px, .72rem); }
+.is-mobile .turn-banner { font-size: 1.1rem; white-space: normal; text-align: center; padding: .35rem .8rem; gap: .5rem; max-width: 94%; }
+.is-mobile .turn-banner .ff { font-size: max(12px, .85rem); white-space: nowrap; }
+/* dialogs: bottom sheets that never cover your strip, with their own scroll */
+.is-mobile .modal-bg { padding: calc(.5rem + var(--sat)) 0 0; align-items: end; justify-items: center; overflow: hidden; }
+.is-mobile body.ingame .modal-bg { padding-top: calc(var(--strip-bottom, 0px) + .3rem); align-items: end; }
+.is-mobile body.passing .modal-bg { padding-top: calc(.8rem + var(--sat)); }
+.is-mobile .modal, .is-mobile .modal.wide { width: 100%; max-width: 46rem; border-radius: 1.1rem 1.1rem 0 0; border-bottom-width: 0; box-shadow: 0 -.15rem 0 var(--ink);
+  max-height: calc(100dvh - .5rem - var(--sat)); padding: .8rem calc(.85rem + var(--sar)) calc(1rem + var(--sab)) calc(.85rem + var(--sal)); transform: translateY(1.2rem); overscroll-behavior: contain; }
+.is-mobile body.ingame .modal { max-height: calc(100dvh - var(--strip-bottom, 0px) - .3rem); }
+.is-mobile .modal-bg.show .modal { transform: none; }
+.is-mobile .modal .foot:last-child { bottom: calc(-1rem - var(--sab)); margin-bottom: calc(-1rem - var(--sab)); padding-bottom: calc(1rem + var(--sab)); }
+.is-mobile .modal h2 { font-size: 1.6rem; }
+.is-mobile .modal p { font-size: 1.02rem; }
+.is-mobile .cardv { gap: .6rem; } .is-mobile .cardv img { height: 6.5rem; }
+.is-mobile .nbrs { gap: .3rem; } .is-mobile .nbr img, .is-mobile .support .nbr img, .is-mobile .listenpick .nbr img { height: 3rem; }
+.is-mobile .nbr small { font-size: max(12px, .78rem); }
+.is-mobile .scards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; }
+.is-mobile .scard { padding: .35rem .45rem; }
+.is-mobile .scard .lab { min-width: 0; font-size: max(12px, .78rem); }
+.is-mobile .scard small, .is-mobile .scard .eff { font-size: max(12px, .82rem); }
+.is-mobile .why { font-size: max(12px, .78rem); }
+.is-mobile .acts { grid-template-columns: minmax(0, 1fr); }
+.is-mobile .talk { gap: .5rem; } .is-mobile .talk img { height: 4.6rem; }
+.is-mobile .said { font-size: 1.05rem; margin-bottom: .3rem; padding: .4rem .6rem; }
+.is-mobile .steps span { font-size: .95rem; }
+.is-mobile .opt { font-size: 1.05rem; min-height: var(--tap); }
+.is-mobile .transcript { max-height: none; }
+.is-mobile .logm .loglist { max-height: none; }
+.is-mobile .nbhead img { height: 4.2rem; }
+.is-mobile .lc { font-size: max(12px, .85rem); } .is-mobile .lchg .fxc { font-size: max(12px, .8rem); }
+.is-mobile .ach small { font-size: max(12px, .8rem); }
+.is-mobile .achs { grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr)); }
+/* tips: at the bottom, over the action bar (they wait for "Got it"), not over the town */
+.is-mobile #tip { top: auto; bottom: calc(.5rem + var(--sab)); left: calc(.5rem + var(--sal)); right: calc(.5rem + var(--sar)); width: auto; }
+.is-mobile .tipc p { font-size: 1rem; }
+/* title, setup, album, online screens */
+.is-mobile .title-actions .btn { min-width: min(17rem, 86vw); }
+.is-mobile .arch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.is-mobile .arch img { height: 6rem; }
+.is-mobile .arch small, .is-mobile .arch .base { font-size: max(12px, .85rem); }
+.is-mobile .pick-head input { flex: 1; min-width: 8rem; }
+.is-mobile .row.end { gap: .5rem; }
+.is-mobile .row.end .chk { order: -1; flex-basis: 100%; }
+.is-mobile .row.end #setup-start { flex: 1; }
+.is-mobile .album h2 { font-size: 2.1rem; }
+.is-mobile .polaroids { grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr)); gap: .6rem; }
+.is-mobile .album .foot .btn { flex: 1 1 12rem; }
+.is-mobile .on-choices { grid-template-columns: minmax(0, 1fr); }
+.is-mobile .on-seats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.is-mobile .on-seat > img { height: 4.5rem; }
+.is-mobile .on-seat small, .is-mobile .on-who, .is-mobile .on-status { font-size: max(12px, .8rem); }
+.is-mobile .on-table { font-size: .95rem; }
+.is-mobile .on-table th:nth-child(5), .is-mobile .on-table td:nth-child(5) { display: none; }
+.is-mobile .on-sum { grid-template-columns: 4.4rem repeat(4, minmax(0, 1fr)); font-size: max(12px, .85rem); gap: .25rem; }
+.is-mobile .on-sum-cell small { font-size: max(12px, .72rem); }
+.is-mobile .on-sum-cell ol { font-size: max(12px, .85rem); }
+.is-mobile #online-bar { font-size: max(12px, .85rem); gap: .2rem .5rem; min-height: 0; flex-wrap: nowrap; }
+.is-mobile #online-bar .on-feed { flex: 1 1 0; }
+.is-mobile #online-bar .on-wait { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 0 1 auto; }
+/* someone listening to you online: under your strip, over the town, never over your actions */
+.is-mobile .on-talk { top: calc(var(--strip-bottom, 5rem) + .3rem); bottom: auto; left: calc(.5rem + var(--sal)); right: calc(.5rem + var(--sar)); width: auto; max-height: 40dvh; }
+
+/* ================= phone on its side: two columns ================= */
+.is-short .sheet { display: grid; column-gap: .7rem; row-gap: .3rem; grid-template-columns: minmax(0, 46%) minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "bar stage" "top stage" "me stage" "act stage"; }
+.is-short #online-bar { grid-area: bar; } .is-short #top { grid-area: top; } .is-short #me { grid-area: me; }
+.is-short #stage { grid-area: stage; } .is-short #actions { grid-area: act; align-self: end; }
+/* the strip gives way first when the left column runs out of height (online bar, many tags): it scrolls, the actions stay */
+.is-short #me { align-self: start; max-height: 100%; overflow-y: auto; min-height: 0; }
+.is-short .rowv { gap: .2rem; }
+.is-short .feed { max-height: 50%; }
+.is-short .act { min-height: max(3.1rem, 46px); }
+.is-short .act small { -webkit-line-clamp: 2; }
+.is-short body.ingame .modal-bg, .is-short.is-mobile body.ingame .modal-bg { padding: calc(.3rem + var(--sat)) 0 0 calc(var(--stage-left, 46vw) - .35rem); align-items: end; }
+.is-short body.ingame .modal, .is-short.is-mobile body.ingame .modal { max-height: calc(100dvh - .3rem - var(--sat)); max-width: none; }
+.is-short body.ingame #tip { left: calc(var(--stage-left, 46vw)); }
+.is-short .on-talk { top: calc(.4rem + var(--sat)); left: calc(var(--stage-left, 46vw)); }
+.is-short .cardv img { height: 5rem; }
+.is-short .talk img { height: 3.8rem; }
+.is-short .title-town { height: 30vh; }
+/* a tip that opens while a bottom sheet is up goes to the top, so it never hides the sheet's buttons */
+.is-mobile body:has(.modal-bg.show) #tip { top: calc(.4rem + var(--sat)); bottom: auto; }
+/* someone listening to you online (top right on desktop) and a tip never sit on top of each other */
+#tip { z-index: 72; }
+.is-desktop body:has(#on-talk) #tip { right: auto; left: calc(1rem + var(--sal)); }

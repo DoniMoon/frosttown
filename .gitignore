@@ -1,0 +1,10 @@
+# local outputs (bot runs, screenshots, balance logs)
+raw/
+# server data: leaderboard.db, owner.salt, token.key (never commit)
+server/data/
+node_modules/
+server/node_modules/
+__pycache__/
+*.log
+.playwright/
+.ipynb_checkpoints/
